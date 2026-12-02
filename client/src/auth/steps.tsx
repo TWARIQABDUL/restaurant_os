@@ -45,7 +45,6 @@ export function SignInStep({
   const [password, setPassword] = useState('');
   const [remember, setRemember] = useState(false);
   const [tried, setTried] = useState(false);
-  const [show, setShow] = useState(false);
 
   const missingPassword = tried && password === '';
 
@@ -80,20 +79,13 @@ export function SignInStep({
         <div className="flex flex-col gap-1.5">
           <TextField
             label="Password"
-            type={show ? 'text' : 'password'}
+            type="password"
             autoComplete="current-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             {...(missingPassword ? { error: 'Enter your password.' } : {})}
           />
-          <div className="flex items-center justify-between">
-            <button
-              type="button"
-              onClick={() => setShow(!show)}
-              className="text-caption font-semibold text-store-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-            >
-              {show ? 'Hide' : 'Show'} password
-            </button>
+          <div className="flex justify-end">
             <button
               type="button"
               onClick={onForgot}
