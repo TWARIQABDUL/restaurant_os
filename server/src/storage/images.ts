@@ -24,6 +24,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ensureBucket, minioClient } from './minio.ts';
+import { ensureSupabaseBucket, supabaseStorageClient } from './supabase.ts';
 
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
@@ -119,12 +120,46 @@ export function minioImageStore(bucket = MEDIA_BUCKET): ImageStore {
   };
 }
 
+export const SUPABASE_MEDIA_BUCKET = process.env['SUPABASE_MEDIA_BUCKET'] ?? 'vendlyfy-media';
+
+/** Supabase Storage driver (MEDIA_STORE=supabase). Uses the same `<storeId>/<name>` object key
+ * behind `/api/media/<storeId>/<name>` so switching between local, MinIO, and Supabase requires
+ * no DB or frontend changes. */
+export function supabaseImageStore(bucket = SUPABASE_MEDIA_BUCKET): ImageStore {
+  return {
+    async put(storeId, bytes, kind) {
+      await ensureSupabaseBucket(bucket);
+      const name = `${randomBytes(16).toString('hex')}.${kind}`;
+      const key = `${storeId}/${name}`;
+      const { error } = await supabaseStorageClient().storage.from(bucket).upload(key, bytes, {
+        contentType: CONTENT_TYPE[kind],
+        upsert: false,
+      });
+      if (error) throw new Error(`Supabase image upload failed: ${error.message}`);
+      return `${MEDIA_PATH}/${storeId}/${name}`;
+    },
+    async read(storeId, name) {
+      const m = IMAGE_NAME.exec(name);
+      if (m === null) return null;
+      const { data, error } = await supabaseStorageClient().storage.from(bucket).download(`${storeId}/${name}`);
+      if (error || data === null) return null;
+      const bytes = Buffer.from(await data.arrayBuffer());
+      return { bytes, kind: m[1] as ImageKind };
+    },
+  };
+}
+
 let current: ImageStore | null = null;
 
-/** One store per process, chosen once. MEDIA_STORE=minio switches it; anything else (including unset) is local —
+/** One store per process, chosen once. MEDIA_STORE=minio|supabase switches it; anything else (including unset) is local —
  * same "explicit, no auto-detect" rule the messaging transport seam uses. Tests swap it with setImageStore(). */
 export function imageStore(): ImageStore {
-  if (current === null) current = (process.env['MEDIA_STORE'] ?? 'local').trim().toLowerCase() === 'minio' ? minioImageStore() : localImageStore();
+  if (current === null) {
+    const driver = (process.env['MEDIA_STORE'] ?? 'local').trim().toLowerCase();
+    if (driver === 'minio') current = minioImageStore();
+    else if (driver === 'supabase') current = supabaseImageStore();
+    else current = localImageStore();
+  }
   return current;
 }
 

@@ -151,7 +151,7 @@ services:
       - key: TWILIO_FROM_NUMBER
         sync: false
 
-      # Storage (milestone 22/26) — decided 2026-10-20, MinIO; see storage-vendor in project memory.
+      # Storage (milestone 22/26) — switchable via MEDIA_STORE / PRIVATE_STORE: minio | supabase | local
       - key: MEDIA_STORE
         value: minio
       - key: PRIVATE_STORE
@@ -169,6 +169,15 @@ services:
       - key: MINIO_MEDIA_BUCKET
         sync: false
       - key: MINIO_PRIVATE_BUCKET
+        sync: false
+      # Supabase Storage (when MEDIA_STORE=supabase or PRIVATE_STORE=supabase)
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SUPABASE_MEDIA_BUCKET
+        sync: false
+      - key: SUPABASE_PRIVATE_BUCKET
         sync: false
 
       # Identity verification (milestone 26) — losing KYC_ENCRYPTION_KEY makes every stored document

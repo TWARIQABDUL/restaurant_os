@@ -16,6 +16,7 @@
     "db:migrate:new": "bash db/scripts/migrate.sh new",
     "db:types": "bash db/scripts/gen-types.sh",
     "db:seed": "bash db/scripts/seed.sh",
+    "db:seed:admin": "bash db/scripts/seed-admin.sh",
     "db:test": "bash db/scripts/test.sh",
     "api:test": "bash scripts/api-test.sh",
     "core:test": "node --test packages/core/test/*.test.ts",
