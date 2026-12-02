@@ -182,15 +182,19 @@ export function ProductPage({ productId, onBack, onOpenCart, onSignIn }: Props):
       <div className="mx-auto max-w-[760px] pb-32">
         {/* The image, with the back button over it — the board's own arrangement. */}
         <div
-          className="relative flex h-64 items-center justify-center font-display text-[96px]"
+          className="relative flex h-64 items-center justify-center overflow-hidden font-display text-[96px]"
           style={{ background: tile.background, color: tile.foreground }}
         >
-          <span aria-hidden="true">{product.name.trim().charAt(0).toUpperCase()}</span>
+          {product.coverImageUrl === null ? (
+            <span aria-hidden="true">{product.name.trim().charAt(0).toUpperCase()}</span>
+          ) : (
+            <img src={product.coverImageUrl} alt={product.name} className="size-full object-cover" />
+          )}
           <button
             type="button"
             onClick={onBack}
             aria-label="Back to the shop"
-            className="absolute left-3 top-3 flex size-11 items-center justify-center rounded-pill bg-store-surface text-store-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            className="absolute left-3 top-3 z-10 flex size-11 items-center justify-center rounded-pill bg-store-surface text-store-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M15 18l-6-6 6-6" />
